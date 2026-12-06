@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Mikhail il Sanguinario</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Pixelify+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="cv" width="960" height="540"></canvas>
+  <div id="screens"></div>
+  <div id="dlg" class="hidden">
+    <div class="dlg-box">
+      <canvas class="dlg-face" width="96" height="96"></canvas>
+      <div class="dlg-body">
+        <div class="dlg-name"></div>
+        <div class="dlg-text"></div>
+        <div class="dlg-next">▼</div>
+      </div>
+    </div>
+    <button class="dlg-skip" type="button">Salta ›</button>
+  </div>
+  <div id="loading">Carico la ciurma…</div>
+</div>
+
+<div id="touch" data-mode="land">
+  <div class="rotate-hint">Gira il telefono in orizzontale per vedere meglio</div>
+  <div class="stickzone"></div>
+  <div class="stickbase"><div class="stickknob"></div></div>
+  <button type="button" class="tbtn t-attack" data-a="attack"><span data-land="COLPO" data-sea="FUOCO">COLPO</span></button>
+  <button type="button" class="tbtn t-jump land-only" data-a="jump"><span>SALTO</span></button>
+  <button type="button" class="tbtn t-special" data-a="special"><span data-land="FURIA" data-sea="BORDATA">FURIA</span></button>
+  <button type="button" class="tbtn t-dash" data-a="dash"><span data-land="SCATTO" data-sea="VENTO">SCATTO</span></button>
+  <button type="button" class="tbtn t-swap land-only" data-a="swap"><span>CAMBIO</span></button>
+  <button type="button" class="tbtn t-pause" data-a="pause"><span>II</span></button>
+</div>
+
+<!-- Ordine di caricamento: base → dati → grafica → gameplay → interfaccia → avvio -->
+<script src="js/core.js"></script>
+<script src="js/save.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/input.js"></script>
+<script src="js/crew.js"></script>
+<script src="js/enemies.js"></script>
+<script src="js/ships.js"></script>
+<script src="js/levels.js"></script>
+<script src="js/story.js"></script>
+<script src="js/art-chars.js"></script>
+<script src="js/art-world.js"></script>
+<script src="js/art-ships.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/land.js"></script>
+<script src="js/sea.js"></script>
+<script src="js/cine.js"></script>
+<script src="js/hud.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
