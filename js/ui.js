@@ -129,11 +129,17 @@
       (first ? '<p><i>«' + G.esc(first[1]) + '»</i></p>' : '') +
       (bits.length ? '<p class="sub">' + bits.map(G.esc).join(' · ') + '</p>' : '') +
       '<h3>A bordo</h3><div class="row" id="crewrow"></div>' +
-      '<div class="row end" style="margin-top:14px"><button class="btn alt" data-k="back">Indietro</button><button class="btn" data-k="go">Salpa!</button></div></div>');
+      '<div class="row end" style="margin-top:14px">' + (d.done[id] && G.STORY.levels[id] ? '<button class="btn alt" data-k="story">Rivedi la storia</button>' : '') + '<button class="btn alt" data-k="back">Indietro</button><button class="btn" data-k="go">Salpa!</button></div></div>');
     const row = el.querySelector('#crewrow');
     crew.forEach((k) => { const c = document.createElement('canvas'); c.width = c.height = 52; c.style.cssText = 'width:52px;height:52px;image-rendering:pixelated;border:2px solid #4a2c18;border-radius:4px'; face(c, k); row.appendChild(c); });
     on(el, '[data-k=back]', () => U.map(L.act));
     on(el, '[data-k=go]', () => game.startLevel(id));
+    // rivedere i dialoghi di un livello già finito (inizio, scene durante il livello, finale)
+    on(el, '[data-k=story]', () => {
+      const st = G.STORY.levels[id], g = L.goal || ((L.stages || []).find((x) => x.goal) || {}).goal || {}, ev = G.STORY.events || {};
+      const lines = [].concat(st.l || [], st.s ? [].concat(...Object.values(st.s)) : [], g.event && ev[g.event] ? ev[g.event] : [], g.after && ev[g.after] ? ev[g.after] : [], st.o || []);
+      game.dialog(lines, () => { game.state = 'menu'; game.scene = game.harbor; U.levelCard(id); });
+    });
   };
 
   U.menu = function (act) {
@@ -298,7 +304,7 @@
   // ---------------- dialoghi ----------------
   U.dialog = function (lines, done) {
     clear(); G.Input.setMode('none');
-    dlg.lines = lines || []; dlg.i = -1; dlg.done = done;
+    dlg.lines = lines || []; dlg.i = -1; dlg.done = done; dlg.openAt = performance.now();
     dlg.el.classList.remove('hidden');
     U.dlgNext();
   };
@@ -313,7 +319,7 @@
     if (dlg.i >= dlg.lines.length) { dlg.el.classList.add('hidden'); const f = dlg.done; dlg.done = null; if (f) f(); return; }
     const [who, txt] = dlg.lines[dlg.i], sp = G.SPEAKERS[who] || { name: who };
     dlg.name.textContent = sp.name; G.drawPortrait(dlg.face, sp.look || 'narr');
-    dlg.full = txt; dlg.shown = 0; dlg.typing = true; dlg.text.textContent = '';
+    dlg.full = txt; dlg.shown = 0; dlg.typing = true; dlg.text.textContent = ''; dlg.lineAt = performance.now();
     dlg.text.style.fontStyle = who === 'narr' ? 'italic' : 'normal';
   };
   U.dlgTick = function (dt) {
@@ -326,6 +332,10 @@
   };
   U.dlgAdvance = function () {
     if (dlg.el.classList.contains('hidden')) return;
+    // i tocchi fatti mentre si combatte non devono far saltare le battute appena compaiono
+    const now = performance.now();
+    if (now - (dlg.openAt || 0) < 900) return;
+    if (!dlg.typing && now - (dlg.lineAt || 0) < 300) return;
     if (dlg.typing) { dlg.typing = false; dlg.text.textContent = dlg.full; return; }
     U.dlgNext();
   };
