@@ -109,9 +109,16 @@
   };
   function nearCrew(S, pos, r) { for (const u of S.crew) if (!u.ko && G.dist(u.x, u.y, pos.x, pos.y) < r) return true; return false; }
   P.needClear = function (ri) {
-    if (this.roomClear(ri)) return false;
+    if (this.roomClear(ri)) { this.blockT = 0; return false; }
     const p = this.player();
-    if (!this.warnMsg || this.t - this.warnMsg > 3) { this.warnMsg = this.t; this.fx.text(p.x, p.y - 20, 'ELIMINA PRIMA I NEMICI!', '#ff9a6a', 8, 1.4); }
+    const left = this.units.filter((e) => !e.dead && !e.sleep && this.m.roomAt(e.x, e.y) === ri);
+    if (!this.warnMsg || this.t - this.warnMsg > 3) { this.warnMsg = this.t; this.fx.text(p.x, p.y - 20, 'ELIMINA PRIMA I NEMICI! (' + left.length + ')', '#ff9a6a', 8, 1.4); }
+    // se qualche nemico resta irraggiungibile (dietro l'acqua o incastrato), dopo un po' arriva lui da te
+    this.blockT = (this.blockT || 0) + 1 / 60;
+    if (this.blockT > 5) {
+      this.blockT = 0;
+      for (const e of left) if (G.dist(e.x, e.y, p.x, p.y) > 70) { this.fx.smoke(e.x, e.y, 4); const a = Math.random() * 6.28; e.x = p.x + Math.cos(a) * 46; e.y = p.y + Math.sin(a) * 46; if (this.blocked(e.x, e.y, 5)) { e.x = p.x; e.y = p.y - 30; } this.fx.smoke(e.x, e.y, 4); }
+    }
     return true;
   };
   P.finishGoal = function () {
@@ -134,7 +141,21 @@
     if (G0.busy || G0.done) return;
     for (const f of this.freed || []) f.t += dt;
     if (this.runner) this.updateRunner(dt);
-    if (G0.step === 'pre') { if (this.targets.every((t) => t.done)) G0.step = 'main'; else return; }
+    // prigionieri legati: si liberano anche solo restando un attimo accanto a loro (non serve colpirli)
+    for (const t of this.targets) {
+      if (t.done || t.kind !== 'chained') continue;
+      if (G.dist(p.x, p.y, t.x, t.y) < 22) { t.untie = (t.untie || 0) + dt; t.flash = 0.1; if (t.untie > 0.45) { t.hp = 1; t.cd = 0; this.hitTarget(t); } }
+      else t.untie = 0;
+    }
+    if (G0.step === 'pre') {
+      if (this.targets.every((t) => t.done)) G0.step = 'main';
+      else {
+        // chi arriva prima all'obiettivo principale capisce cosa manca
+        const c = this.captive;
+        if (c && G.dist(p.x, p.y, c.x, c.y) < 40 && (!this.preWarn || this.t - this.preWarn > 3)) { this.preWarn = this.t; this.fx.text(p.x, p.y - 22, 'PRIMA: ' + g.pre.label.toUpperCase(), '#ffe08a', 7, 2); }
+        return;
+      }
+    }
     if (this.fighting()) return;
     if (G0.step === 'then') {
       if (nearCrew(this, m.exit, 22) && G.dist(p.x, p.y, m.exit.x, m.exit.y) < 60) { if (this.needClear(m.lastRoom)) return; this.finishGoal(); }

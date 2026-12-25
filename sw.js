@@ -3,7 +3,7 @@
    "Aggiornamento pronto" e al tocco passa alla versione nuova. */
 // VERSION deve essere uguale a quella in js/version.js (le allinea tools/bump.py): cambiando questa riga
 // il telefono capisce che c'è un aggiornamento.
-const VERSION = '2.3.1';
+const VERSION = '2.3.2';
 const CACHE = 'mikhail-' + VERSION;
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'css/style.css', 'fonts/pirata-one-latin-400-normal.woff2', 'fonts/pixelify-sans-latin-400-normal.woff2', 'fonts/pixelify-sans-latin-600-normal.woff2', 'fonts/pixelify-sans-latin-700-normal.woff2', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png',
   'js/version.js', 'js/pwa.js', 'js/core.js', 'js/save.js', 'js/audio.js', 'js/input.js', 'js/crew.js', 'js/enemies.js', 'js/ships.js', 'js/navy.js', 'js/shipyard.js',
