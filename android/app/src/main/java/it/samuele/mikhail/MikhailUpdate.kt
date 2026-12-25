@@ -31,7 +31,7 @@ import kotlin.concurrent.thread
  * REGOLA: ogni volta che si modifica il codice Kotlin o il ponte MikhailApp, aumentare NATIVE_API.
  */
 object MikhailUpdate {
-    const val NATIVE_API = 1
+    const val NATIVE_API = 2
     private const val BASE = "https://github.com/SamueleBrizi/mikhail-il-sanguinario/releases/latest/download/"
     private const val PREFS = "mikhail_update"
     private const val CHECK_EVERY = 30 * 60_000L
