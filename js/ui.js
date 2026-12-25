@@ -47,7 +47,7 @@
       (any ? '<button class="btn alt" data-k="replay">Ripeti un livello</button>' : '') +
       (G.PWA.canInstall ? '<button class="btn alt" data-k="install">Installa sul telefono</button>' : '') +
       '<button class="btn ghost tsmall" data-k="help">Comandi</button>' +
-      '</div><div class="ver">v' + G.esc(G.PWA.version) + '</div></div>', '');
+      '</div><div class="ver">v' + G.esc(G.PWA.version) + (G.PWA.build ? ' · build ' + G.PWA.build : '') + '</div></div>', '');
     on(el, '[data-k=install]', () => G.PWA.install());
     on(el, '[data-k=cont]', () => {
       if (G.CH !== tgt || !started) { game.openChapter(tgt); if (!started) return; }

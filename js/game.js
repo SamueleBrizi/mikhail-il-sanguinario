@@ -201,7 +201,8 @@
   function boot() {
     let started = false;
     const go = () => { if (started) return; started = true; Game.init(); };
-    try { if (document.fonts && document.fonts.ready) document.fonts.ready.then(go); } catch (e) {}
+    // i caratteri sono file locali: li carico esplicitamente prima di disegnare i testi sul canvas
+    try { if (document.fonts && document.fonts.load) Promise.all(['16px "Pirata One"', '16px "Pixelify Sans"', '700 16px "Pixelify Sans"'].map((f) => document.fonts.load(f))).then(go, go); } catch (e) {}
     setTimeout(go, 1500);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();

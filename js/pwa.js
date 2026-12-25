@@ -13,7 +13,7 @@
   }
   // il service worker funziona solo su https (o localhost), non dentro l'anteprima di Claude
   // solo dove l'app è installabile (GitHub Pages o prova in locale): mai nell'anteprima di Claude
-  if ('serviceWorker' in navigator && (/github\.io$/.test(location.hostname) || location.hostname === 'localhost')) {
+  if (!window.MikhailApp && 'serviceWorker' in navigator && (/github\.io$/.test(location.hostname) || location.hostname === 'localhost')) {
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => {
         if (reg.waiting && navigator.serviceWorker.controller) banner(reg);
@@ -29,6 +29,33 @@
       navigator.serviceWorker.addEventListener('controllerchange', () => { if (!reloaded) { reloaded = true; location.reload(); } });
     });
   }
+
+  // ---------- app Android (APK): aggiornamenti scaricati dall'app nativa ----------
+  const N = window.MikhailApp;
+  if (N) {
+    P.native = true;
+    const show = (kind) => {
+      if (document.getElementById('updBar') || !kind) return;
+      const b = document.createElement('button'); b.id = 'updBar'; b.type = 'button';
+      b.innerHTML = kind === 'apk' ? '<b>Nuova versione dell\'app!</b><span>Tocca qui per scaricarla e installarla</span>' : '<b>Aggiornamento pronto!</b><span>Tocca qui per installare la nuova versione</span>';
+      b.addEventListener('click', () => {
+        if (kind === 'apk') { const r = N.installApk(); b.querySelector('span').textContent = r === 'need_permission' ? 'Consenti l\'installazione da questa app, poi torna qui e tocca di nuovo' : 'Download in corso: quando finisce, conferma "Installa"'; if (r !== 'need_permission') setTimeout(() => b.remove(), 6000); }
+        else { b.disabled = true; b.querySelector('span').textContent = 'Aggiornamento in corso...'; if (G.Save && G.Save.data) G.Save.save(); N.applyUpdate(); }
+      });
+      document.body.appendChild(b);
+    };
+    window.onMikhailUpdate = show;
+    window.addEventListener('load', () => setTimeout(() => { try { show(N.pending()); } catch (e) {} }, 1500));
+    try { const i = JSON.parse(N.info()); P.build = i.web; } catch (e) {}
+  }
+  // tasto Indietro di Android: pausa in partita, poi schermata iniziale; true = gestito dal gioco
+  window.MikhailBack = function () {
+    const Gm = G.Game; if (!Gm) return false;
+    if (Gm.state === 'play') { Gm.pause(); return true; }
+    if (Gm.state === 'dialog') return true;
+    if (document.querySelector('#screens .title-wrap')) return false;
+    G.UI.title(); return true;
+  };
 
   // ---------- pulsante "Installa sul telefono" (Chrome su Android) ----------
   let deferred = null;

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="mikhail_bg">#07101D</color>
+    <style name="MikhailTheme" parent="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen">
+        <item name="android:windowBackground">@color/mikhail_bg</item>
+        <item name="android:statusBarColor">@color/mikhail_bg</item>
+        <item name="android:navigationBarColor">@color/mikhail_bg</item>
+        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+    </style>
+</resources>

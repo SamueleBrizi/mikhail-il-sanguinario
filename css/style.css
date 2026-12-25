@@ -1,3 +1,8 @@
+/* caratteri inclusi nel gioco (funzionano anche senza internet) — licenza SIL OFL, vedi fonts/ */
+@font-face{font-family:"Pirata One";src:url(../fonts/pirata-one-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Pixelify Sans";src:url(../fonts/pixelify-sans-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Pixelify Sans";src:url(../fonts/pixelify-sans-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Pixelify Sans";src:url(../fonts/pixelify-sans-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
 /* style.css — cornice, menu pergamena, dialoghi e comandi touch */
 :root{
   --ink:#2b1a10; --parch:#f4e4c1; --parch2:#e3c993; --wood:#4a2c18; --wood2:#6b4226;
