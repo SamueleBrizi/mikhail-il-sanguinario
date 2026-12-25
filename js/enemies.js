@@ -49,6 +49,7 @@
 
   // mosse disponibili: slash, charge, leap, shoot, bombs, spear, summon, spin, rain
   G.BOSSES = {
+    duarte: { name: 'Capitano Duarte', look: 'duarte', hp: 300, spd: 84, dmg: 13, moves: ['slash', 'shoot', 'charge'], p2: ['slash', 'shoot', 'charge', 'summon', 'spin'], minion: 'moschettiere', faction: 'guardie' },
     boia: { name: 'Il Boia di Ferroluce', look: 'boia', hp: 380, spd: 70, dmg: 15, moves: ['slash', 'charge', 'leap'], p2: ['slash', 'charge', 'leap', 'summon'], minion: 'spadaccino', faction: 'prigione' },
     tobias: { name: 'Tobias "Bombarda" Krell', look: 'tobias', scale: 1.45, hp: 340, spd: 74, dmg: 12, moves: ['slash', 'charge', 'leap'], p2: ['slash', 'charge', 'leap', 'slash'], yield: true },
     vance: { name: 'Ammiraglio Vance', look: 'vance', hp: 460, spd: 82, dmg: 14, moves: ['slash', 'shoot', 'summon', 'slash'], p2: ['slash', 'shoot', 'charge', 'summon', 'spin'], minion: 'moschettiere', faction: 'guardie' },

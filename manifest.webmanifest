@@ -1,0 +1,17 @@
+{
+  "name": "Mikhail il Sanguinario",
+  "short_name": "Mikhail",
+  "description": "Gioco di pirati: Mikhail, Kolya e la ciurma alla ricerca del tesoro del Leviatano.",
+  "lang": "it",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#07101d",
+  "theme_color": "#07101d",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

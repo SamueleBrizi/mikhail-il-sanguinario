@@ -18,6 +18,15 @@
     hull(g, L, B); g.fillStyle = o.flash ? '#ffffff' : S.hull; g.fill();
     g.lineWidth = 1; g.strokeStyle = G.shade(S.hull, -0.45); g.stroke();
     if (S.trim) { g.strokeStyle = S.trim; hull(g, L - 1.5, B - 1.5); g.stroke(); }
+    // lamiere di ferro sulle murate (scafo rinforzato / corazzato)
+    if (S.plates) { g.fillStyle = '#8a9098'; for (let px = -L * 0.7; px < L * 0.6; px += 6) { g.fillRect(Math.round(px), Math.round(-B + 0.5), 4, 1); g.fillRect(Math.round(px), Math.round(B - 1.5), 4, 1); } }
+    // figura di prua
+    if (S.bowFig && S.bowFig !== 'none') {
+      const fc = S.bowFig === 'rostro' ? '#9aa0a8' : S.bowFig === 'drago' ? '#3a8a4a' : S.bowFig === 'orso' ? '#6a4a2e' : '#d8a8a0';
+      g.fillStyle = fc;
+      if (S.bowFig === 'rostro') { g.beginPath(); g.moveTo(L + 7, 0); g.lineTo(L - 1, -2.5); g.lineTo(L - 1, 2.5); g.closePath(); g.fill(); }
+      else { g.fillRect(Math.round(L - 1), -1, 4, 3); g.fillStyle = G.shade(fc, 0.3); g.fillRect(Math.round(L + 2), -1, 2, 2); }
+    }
     g.save(); hull(g, L - 3, B - 2.6); g.fillStyle = o.flash ? '#ffffff' : S.deck; g.fill(); g.clip();
     g.fillStyle = G.shade(S.deck, -0.18);
     for (let yy = -B + 2; yy < B; yy += 3) g.fillRect(-L, Math.round(yy), S.len, 1);
@@ -29,6 +38,7 @@
       const px = -L * 0.45 + (n === 1 ? L * 0.35 : i * (L * 0.95) / (n - 1));
       g.fillStyle = '#141418'; g.fillRect(Math.round(px), Math.round(-B - 1), 3, 2); g.fillRect(Math.round(px), Math.round(B - 1), 3, 2);
     }
+    if (S.sternGun) { g.fillStyle = '#141418'; g.fillRect(Math.round(-L - 2), -1, 3, 2); }
     // alberi e vele
     const m = S.masts || 1, bow = 3 + (o.sail != null ? o.sail : 0.6) * 4;
     for (let i = 0; i < m; i++) {
@@ -37,13 +47,20 @@
       g.fillStyle = o.flash ? '#ffffff' : S.sail;
       g.beginPath(); g.moveTo(mx, -w); g.quadraticCurveTo(mx + bow, 0, mx, w); g.lineTo(mx - 3, w * 0.94); g.quadraticCurveTo(mx - 3 + bow, 0, mx - 3, -w * 0.94); g.closePath(); g.fill();
       g.strokeStyle = G.shade(S.sail, -0.35); g.stroke();
-      if (S.sail2) { g.fillStyle = S.sail2; g.fillRect(Math.round(mx - 2 + bow * 0.5), -2, 2, 4); }
+      if (S.pattern && !o.flash) {
+        const c2 = S.sail2 || '#ffffff', bx = Math.round(mx - 2 + bow * 0.5); g.fillStyle = c2;
+        if (S.pattern === 'stripes') for (let yy = -w + 2; yy < w - 1; yy += 4) g.fillRect(bx - 1, Math.round(yy), 2, 2);
+        else if (S.pattern === 'band') g.fillRect(bx - 1, Math.round(-w * 0.25), 2, Math.round(w * 0.5));
+        else if (S.pattern === 'cross') { g.fillRect(bx - 1, Math.round(-w * 0.6), 2, Math.round(w * 1.2)); g.fillRect(bx - 1, -1, 2, 2); }
+        else if (S.pattern === 'skull' && i === 0) { g.fillRect(bx - 1, -3, 3, 4); g.fillStyle = S.sail; g.fillRect(bx, -2, 1, 1); }
+      } else if (S.sail2) { g.fillStyle = S.sail2; g.fillRect(Math.round(mx - 2 + bow * 0.5), -2, 2, 4); }
       if (S.patch && i === 0) { g.fillStyle = '#b8a070'; g.fillRect(Math.round(mx - 2 + bow * 0.4), Math.round(-w * 0.6), 2, 3); }
       g.fillStyle = '#2a1a10'; g.fillRect(Math.round(mx - 2), -1, 2, 2);
     }
     // bandiera a poppa
     const fl = Math.sin((o.t || 0) * 8) * 1.5;
     g.fillStyle = S.flag || S.sail2 || '#111'; g.fillRect(Math.round(-L - 5), Math.round(-1 + fl * 0.3), 5, 3);
+    if (S.emblem) { g.fillStyle = S.emblem === 'stella' ? '#f2c14e' : S.emblem === 'kraken' ? '#4ad0c8' : S.emblem === 'corvo' ? '#b3202a' : '#f4f4f4'; g.fillRect(Math.round(-L - 4), Math.round(fl * 0.3), 2, 1); }
     g.restore();
   };
 
@@ -83,20 +100,20 @@
     for (let i = 0; i < 26; i++) { wx.fillStyle = 'rgba(255,255,255,' + (0.12 + r() * 0.2).toFixed(2) + ')'; const x = Math.floor(r() * 124), y = Math.floor(r() * 126); wx.fillRect(x, y, 3 + Math.floor(r() * 4), 1); wx.fillRect(x + 1, y - 1, 2, 1); }
   })();
   G.drawSea = function (g, st, cx, cy, t) {
-    g.fillStyle = st.deep; g.fillRect(0, 0, 480, 270);
-    const gr = g.createLinearGradient(0, 0, 480, 270); gr.addColorStop(0, G.rgba(st.shallow, 0.18)); gr.addColorStop(1, G.rgba(st.deep, 0));
-    g.fillStyle = gr; g.fillRect(0, 0, 480, 270);
+    g.fillStyle = st.deep; g.fillRect(0, 0, G.W, G.H);
+    const gr = g.createLinearGradient(0, 0, G.W, G.H); gr.addColorStop(0, G.rgba(st.shallow, 0.18)); gr.addColorStop(1, G.rgba(st.deep, 0));
+    g.fillStyle = gr; g.fillRect(0, 0, G.W, G.H);
     for (let layer = 0; layer < 2; layer++) {
       const ox = ((-(cx) + t * (layer ? 7 : -5)) % 128 + 128) % 128 - 128;
       const oy = ((-(cy) + t * (layer ? 3 : 5)) % 128 + 128) % 128 - 128;
       g.globalAlpha = layer ? 0.55 : 0.9;
-      for (let x = ox; x < 480; x += 128) for (let y = oy; y < 270; y += 128) g.drawImage(waveTile, Math.round(x + layer * 64), Math.round(y + layer * 40));
+      for (let x = ox; x < G.W; x += 128) for (let y = oy; y < G.H; y += 128) g.drawImage(waveTile, Math.round(x + layer * 64), Math.round(y + layer * 40));
     }
     g.globalAlpha = 1;
   };
   G.SEATHEMES = {
     day: { deep: '#1a6fa8', shallow: '#3fc0d0', tint: null },
-    dusk: { deep: '#3a3a78', shallow: '#e08a6a', tint: 'rgba(255,120,60,0.10)' },
+    dusk: { deep: '#2a4274', shallow: '#e08a6a', tint: 'rgba(255,120,60,0.10)' },
     night: { deep: '#0e1a3a', shallow: '#2a4a7a', tint: 'rgba(10,10,40,0.35)' },
     storm: { deep: '#1a2a3a', shallow: '#3a5a6a', tint: 'rgba(20,20,40,0.35)', rain: true },
     ice: { deep: '#2a5a80', shallow: '#8ac8e8', tint: 'rgba(220,240,255,0.08)', snow: true },

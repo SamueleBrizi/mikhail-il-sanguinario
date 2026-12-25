@@ -20,12 +20,12 @@
     { id: 3, name: 'Prima battaglia navale', kind: 'sea', sea: 'dusk', faction: 'contrabbandieri', mode: 'sink', waves: [['sloop'], ['sloop', 'sloop']], islands: 5, tutorial: true },
     { id: 4, name: 'L\'isola del Teschio Spezzato', kind: 'land', theme: 'island', faction: 'contrabbandieri', enemies: { spadaccino: 3, moschettiere: 1, bombarolo: 1 }, len: 160, gaps: 0.12, density: 0.6, arenas: 1 },
     { id: 5, name: 'La città-prigione di Ferroluce', kind: 'land', theme: 'prison', faction: 'prigione', enemies: { scudiero: 2, spadaccino: 2, moschettiere: 1 }, len: 160, gaps: 0.07, density: 0.6, arenas: 1 },
-    { id: 6, name: 'Salvare Isabela dal patibolo', kind: 'land', theme: 'prison', faction: 'prigione', enemies: { scudiero: 2, spadaccino: 2, moschettiere: 2, bruto: 1 }, len: 150, gaps: 0.06, density: 0.65, arenas: 2, rescue: { key: 'isabela', kind: 'gallows' }, recruit: 'isabela' },
+    { id: 6, name: 'Salvare Isabela dal patibolo', kind: 'land', theme: 'prison', faction: 'prigione', enemies: { scudiero: 2, spadaccino: 2, moschettiere: 2, bruto: 1 }, len: 150, gaps: 0.06, density: 0.65, arenas: 2, recruit: 'isabela' },
     { id: 7, name: 'BOSS: il Boia di Ferroluce', kind: 'boss', theme: 'prison', boss: ['boia'], reward: { sails: 1 } },
     // ---------------- ATTO II ----------------
     { id: 8, name: 'Il cantiere abbandonato', kind: 'land', theme: 'port_day', faction: 'contrabbandieri', enemies: { spadaccino: 2, bruto: 1, bombarolo: 1, moschettiere: 1 }, len: 170, gaps: 0.1, density: 0.6, arenas: 1 },
     { id: 9, name: 'Assalto al forte della Corona', kind: 'land', theme: 'fort', faction: 'guardie', enemies: { spadaccino: 2, moschettiere: 2, scudiero: 2 }, len: 180, gaps: 0.08, density: 0.65, arenas: 2 },
-    { id: 10, name: 'Liberare gli schiavi della miniera', kind: 'land', theme: 'mine', faction: 'contrabbandieri', enemies: { bruto: 2, spadaccino: 2, bombarolo: 1 }, len: 170, gaps: 0.14, density: 0.6, arenas: 1, rescue: { key: 'schiavo', kind: 'chains' } },
+    { id: 10, name: 'Liberare gli schiavi della miniera', kind: 'land', theme: 'mine', faction: 'contrabbandieri', enemies: { bruto: 2, spadaccino: 2, bombarolo: 1 }, len: 170, gaps: 0.14, density: 0.6, arenas: 1 },
     { id: 11, name: 'Tobias si unisce a voi', kind: 'boss', theme: 'mine', boss: ['tobias'], recruit: 'tobias' },
     { id: 12, name: 'Arrembaggio alla fregata reale', kind: 'multi', stages: [
       { kind: 'sea', sea: 'day', faction: 'guardie', mode: 'sink', waves: [['sloop', 'sloop'], ['frigate']], islands: 3 },
@@ -34,7 +34,7 @@
     { id: 14, name: 'BOSS: l\'Ammiraglio Vance', kind: 'boss', theme: 'deck_day', boss: ['vance'], reward: { tier: 2 } },
     // ---------------- ATTO III ----------------
     { id: 15, name: 'Il mercato delle ombre di Qasr', kind: 'land', theme: 'desert', faction: 'mercato', enemies: { spadaccino: 3, moschettiere: 1, bombarolo: 1 }, len: 180, gaps: 0.08, density: 0.65, arenas: 1 },
-    { id: 16, name: 'Inseguimento sui tetti', kind: 'land', theme: 'desert_night', faction: 'scarlatte', enemies: { spadaccino: 2, moschettiere: 2 }, len: 175, gaps: 0.22, density: 0.55, plats: 0.5, arenas: 1, rescue: { key: 'yara', kind: 'meet' }, recruit: 'yara' },
+    { id: 16, name: 'Inseguimento sui tetti', kind: 'land', theme: 'desert_night', faction: 'scarlatte', enemies: { spadaccino: 2, moschettiere: 2 }, len: 175, gaps: 0.22, density: 0.55, plats: 0.5, arenas: 1, recruit: 'yara' },
     { id: 17, name: 'Le Sorelle Scarlatte attaccano', kind: 'sea', sea: 'dusk', faction: 'scarlatte', mode: 'sink', waves: [['scarlet', 'scarlet'], ['scarlet', 'sloop', 'scarlet']], islands: 4 },
     { id: 18, name: 'Il labirinto delle correnti', kind: 'sea', sea: 'day', faction: 'scarlatte', mode: 'reach', spawn: ['scarlet'], max: 2, rocks: 30, whirl: 5, islands: 6, ww: 2600 },
     { id: 19, name: 'Il tempio sommerso', kind: 'land', theme: 'temple', faction: 'scheletri', enemies: { spadaccino: 3, bruto: 1, scudiero: 1 }, len: 180, gaps: 0.12, density: 0.65, arenas: 1, key: 1 },
@@ -42,7 +42,7 @@
     { id: 21, name: 'BOSS: le Sorelle Scarlatte', kind: 'boss', theme: 'deck_dusk', boss: ['rubina', 'corallina', 'cremisi'], reward: { cannons: 1 } },
     // ---------------- ATTO IV ----------------
     { id: 22, name: 'L\'isola dei Mangiateste', kind: 'land', theme: 'jungle', faction: 'mangiateste', enemies: { selvaggio: 3, bruto: 1 }, len: 180, gaps: 0.12, density: 0.65, arenas: 1 },
-    { id: 23, name: 'Salvare Pepe dal pentolone', kind: 'land', theme: 'jungle_dusk', faction: 'mangiateste', enemies: { selvaggio: 3, bruto: 1, bombarolo: 1 }, len: 170, gaps: 0.1, density: 0.7, arenas: 2, rescue: { key: 'pepe', kind: 'cauldron' }, recruit: 'pepe' },
+    { id: 23, name: 'Salvare Pepe dal pentolone', kind: 'land', theme: 'jungle_dusk', faction: 'mangiateste', enemies: { selvaggio: 3, bruto: 1, bombarolo: 1 }, len: 170, gaps: 0.1, density: 0.7, arenas: 2, recruit: 'pepe' },
     { id: 24, name: 'La giungla dei totem', kind: 'land', theme: 'jungle', faction: 'mangiateste', enemies: { selvaggio: 3, scudiero: 1, bombarolo: 1 }, len: 190, gaps: 0.15, density: 0.7, arenas: 1, key: 2 },
     { id: 25, name: 'Il cimitero di navi', kind: 'land', theme: 'graveyard', faction: 'scheletri', enemies: { spadaccino: 3, bruto: 1, moschettiere: 1 }, len: 180, gaps: 0.14, density: 0.7, arenas: 1 },
     { id: 26, name: 'Pepe racconta la verità', kind: 'land', theme: 'beach_night', faction: 'requiem', enemies: { spadaccino: 2, moschettiere: 1 }, len: 110, gaps: 0.04, density: 0.5, arenas: 1 },
@@ -63,14 +63,44 @@
     { id: 39, name: 'Arrembaggio al Requiem', kind: 'multi', exclude: ['kolya'], stages: [
       { kind: 'sea', sea: 'night', faction: 'requiem', mode: 'sink', waves: [['brig', 'brig'], ['frigate', 'sloop']], islands: 3 },
       { kind: 'land', theme: 'req_deck', faction: 'requiem', enemies: { spadaccino: 3, scudiero: 1, moschettiere: 1, bruto: 1 }, len: 120, gaps: 0, density: 0.8, arenas: 2, deck: true }] },
-    { id: 40, name: 'L\'ultima Chiave', kind: 'land', theme: 'abyss', faction: 'scheletri', enemies: { spadaccino: 3, bruto: 1, scudiero: 1, moschettiere: 1 }, len: 200, gaps: 0.15, density: 0.75, arenas: 1, key: 5, exclude: ['kolya'] },
-    { id: 41, name: 'L\'Abisso: ritrovare Ivan', kind: 'land', theme: 'abyss', faction: 'requiem', enemies: { spadaccino: 2, bruto: 2, scudiero: 1, moschettiere: 1, bombarolo: 1 }, len: 210, gaps: 0.14, density: 0.8, arenas: 3, rescue: { key: 'ivanOld', kind: 'chains' }, exclude: ['kolya'] },
+    { id: 40, name: 'L\'ultima Chiave', kind: 'land', theme: 'abyss', faction: 'scheletri', enemies: { spadaccino: 3, bruto: 1, scudiero: 1, moschettiere: 1 }, len: 200, gaps: 0.15, density: 0.75, arenas: 1, key: 5 },
+    { id: 41, name: 'L\'Abisso: ritrovare Ivan', kind: 'land', theme: 'abyss', faction: 'requiem', enemies: { spadaccino: 2, bruto: 2, scudiero: 1, moschettiere: 1, bombarolo: 1 }, len: 210, gaps: 0.14, density: 0.8, arenas: 3 },
     { id: 42, name: 'BOSS FINALE: Morgrave', kind: 'multi', final: true, stages: [
       { kind: 'sea', sea: 'abyss', faction: 'requiem', mode: 'boss', islands: 4 },
       { kind: 'boss', theme: 'abyss', boss: ['morgrave'] }] }
   ];
 
-  LV.forEach((l) => { l.act = G.ACTS.findIndex((a) => l.id >= a.from && l.id <= a.to); });
+  // obiettivi dei livelli a piedi (nei livelli con più fasi vale per la fase a piedi)
+  // kind: reach | destroy | chest | rescue | chase | captain — event/after: dialoghi in story.js (G.STORY.events)
+  const KEY = { kind: 'chest', label: 'Trova la Chiave di Corallo', win: 'CHIAVE DI CORALLO!' };
+  const GOALS = {
+    1: { kind: 'reach', marker: 'ship', label: 'Raggiungi il Gabbiano Storto', win: 'AL GABBIANO!' },
+    2: { kind: 'destroy', target: 'bollard', n: 3, label: 'Taglia le cime d\'ormeggio', win: 'MOLLATE GLI ORMEGGI!' },
+    4: { kind: 'reach', marker: 'carving', label: 'Trova il simbolo di Ivan', win: 'IL SIMBOLO DI IVAN!' },
+    5: { kind: 'rescue', key: 'isabela', cage: 'cell', stay: true, event: 'isabelaCell', label: 'Trova la cella di Isabela', win: 'TROVATA!' },
+    6: { kind: 'rescue', key: 'isabela', cage: 'gallows', mid: true, event: 'isabelaFreed', ally: true, label: 'Salva Isabela dal patibolo', then: { marker: 'gate', label: 'Fuggi dalla porta del porto' }, win: 'FUORI DA FERROLUCE!' },
+    8: { kind: 'destroy', target: 'supply', n: 3, label: 'Recupera legno e cannoni', win: 'CARICO COMPLETO!' },
+    9: { kind: 'destroy', target: 'cannonT', n: 3, label: 'Inchioda i cannoni della Corona', after: 'fortFlag', win: 'IL FORTE È CADUTO!' },
+    10: { kind: 'rescue', key: 'tobias', cage: 'chains', event: 'tobiasMeet', ally: true, ambush: true, ambushLabel: 'I SORVEGLIANTI!', pre: { target: 'chained', n: 3, label: 'Libera i prigionieri' }, label: 'Scendi fino a Tobias', win: 'LA MINIERA È LIBERA!' },
+    12: { kind: 'captain', captain: 'duarte', event: 'duarteMeet', after: 'duarteDown', label: 'Raggiungi la cabina del capitano', win: 'LA FREGATA È NOSTRA!' },
+    15: { kind: 'chase', runner: 'ladra', escape: true, event: 'thiefRoof', label: 'Insegui la ladra', then: { marker: 'ladder', label: 'Sali sui tetti dietro di lei' }, win: 'SUI TETTI!' },
+    16: { kind: 'chase', runner: 'yara', event: 'yaraCornered', ally: 'yara', ambush: true, ambushLabel: 'GLI UOMINI DELLE SCARLATTE!', label: 'Raggiungi la ladra', win: 'PRESA!' },
+    19: KEY, 24: KEY, 27: KEY, 33: KEY, 40: KEY,
+    22: { kind: 'reach', marker: 'totem', label: 'Trova il villaggio dei Mangiateste', win: 'IL VILLAGGIO!' },
+    23: { kind: 'rescue', key: 'pepe', cage: 'cauldron', event: 'pepeFreed', ally: true, ambush: true, ambushLabel: 'I MANGIATESTE TORNANO!', label: 'Tira fuori il prigioniero dal pentolone', win: 'SALVO!' },
+    25: { kind: 'reach', marker: 'boat', label: 'Attraversa i relitti fino alla spiaggia', win: 'FUORI DALLA NEBBIA!' },
+    26: { kind: 'reach', marker: 'camp', event: 'campTalk', ambush: true, ambushLabel: 'AGGUATO DEL REQUIEM!', label: 'Raggiungi l\'accampamento', win: 'AGGUATO RESPINTO!' },
+    30: { kind: 'reach', marker: 'gate', label: 'Attraversa Hvalborg fino al fiordo', win: 'IL FIORDO!' },
+    31: { kind: 'reach', marker: 'map', label: 'Ruba le carte del Barone', win: 'CARTE RUBATE!' },
+    38: { kind: 'reach', marker: 'goggles', label: 'Trova le tracce di Kolya', win: 'GLI OCCHIALI DI KOLYA...' },
+    39: { kind: 'rescue', key: 'kolya', cage: 'chains', event: 'kolyaFreed', ally: true, join: true, ambush: true, ambushLabel: 'LA CIURMA DEL REQUIEM!', label: 'Libera Kolya nella stiva', win: 'KOLYA È LIBERO!' },
+    41: { kind: 'rescue', key: 'ivanOld', cage: 'chains', event: 'ivanFreed', ally: 'ivanOld', ambush: true, ambushLabel: 'È UNA TRAPPOLA!', label: 'Libera Ivan Korsak', win: 'PAPÀ!' }
+  };
+  LV.forEach((l) => {
+    l.act = G.ACTS.findIndex((a) => l.id >= a.from && l.id <= a.to);
+    const g = GOALS[l.id]; if (!g) return;
+    if (l.stages) { const st = l.stages.find((s) => s.kind === 'land'); if (st) st.goal = g; } else l.goal = g;
+  });
   G.LEVELS = LV;
   G.levelById = (id) => LV[id - 1];
   G.levelTag = function (l) {

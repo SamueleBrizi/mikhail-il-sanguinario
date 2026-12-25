@@ -10,7 +10,9 @@
       const a = (o.ang != null ? o.ang : -Math.PI / 2) + (Math.random() - 0.5) * (o.spread != null ? o.spread : Math.PI * 2);
       const s = G.rnd(o.spd ? o.spd[0] : 30, o.spd ? o.spd[1] : 120);
       const life = G.rnd(o.life ? o.life[0] : 0.3, o.life ? o.life[1] : 0.7);
-      this.p.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - (o.up || 0), life, max: life, c: o.cols ? G.pick(o.cols) : '#ffffff', sz: o.size || 1, grav: o.grav != null ? o.grav : 300, drag: o.drag || 0, kind: o.kind || 'sq', bounce: o.bounce || 0, floor: o.floor });
+      let grav = o.grav != null ? o.grav : 300, drag = o.drag || 0;
+      if (this.top && !o.keep) { grav = grav < 0 ? grav * 0.5 : 0; drag = Math.max(drag, 4); }
+      this.p.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - (this.top ? 0 : (o.up || 0)), life, max: life, c: o.cols ? G.pick(o.cols) : '#ffffff', sz: o.size || 1, grav, drag, kind: o.kind || 'sq', bounce: o.bounce || 0, floor: o.floor });
       if (this.p.length > 700) this.p.shift();
     }
   };
@@ -64,14 +66,14 @@
   P.drawParticles = function (g, cx, cy) {
     for (const q of this.p) {
       const x = Math.round(q.x - cx), y = Math.round(q.y - cy);
-      if (x < -8 || x > 488 || y < -8 || y > 278) continue;
+      if (x < -8 || x > G.W + 8 || y < -8 || y > G.H + 8) continue;
       const k = q.life / q.max;
       if (q.kind === 'puff') { g.globalAlpha = Math.min(1, k * 1.4); const s = Math.max(1, Math.round(q.sz * (0.6 + (1 - k)))); g.fillStyle = q.c; g.fillRect(x - (s >> 1), y - (s >> 1), s, s); g.globalAlpha = 1; }
       else { g.fillStyle = q.c; const s = k < 0.4 && q.sz > 1 ? q.sz - 1 : q.sz; g.fillRect(x, y, s, s); }
     }
   };
   P.drawSlashes = function (g, cx, cy) {
-    for (const s of this.sl) { const o = { ...s, x: s.x - cx, y: s.y - cy }; G.drawSlash(g, o); }
+    for (const s of this.sl) { const o = { ...s, x: s.x - cx, y: s.y - cy }; if (this.top) G.drawArc(g, o); else G.drawSlash(g, o); }
   };
   // testo nitido sul canvas grande
   P.drawTexts = function (ctx, cx, cy) {
@@ -86,8 +88,8 @@
       ctx.globalAlpha = k < 0.1 ? k * 10 : (k > 0.8 ? (1 - k) * 5 : 1);
       const sc = k < 0.1 ? 1.6 - k * 6 : 1;
       ctx.font = '24px ' + G.TFONT; const w = ctx.measureText(b.s).width;
-      const fs = Math.min(24, 24 * 400 / Math.max(1, w));
-      G.txt(ctx, b.s, 240, 78, fs * sc, b.c, 'center', 'title');
+      const fs = Math.min(22, 24 * (G.W - 40) / Math.max(1, w));
+      G.txt(ctx, b.s, G.W / 2, G.H * 0.3, fs * sc, b.c, 'center', 'title');
       ctx.globalAlpha = 1;
     }
   };

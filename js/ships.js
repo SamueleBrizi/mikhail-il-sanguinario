@@ -29,7 +29,8 @@
     hull: { name: 'Scafo', desc: 'Più punti struttura. Regge più bordate.', max: 3 }
   };
   G.upgradeCost = (lv) => 120 + lv * 110;
-  G.trainCost = (lv) => 60 + (lv - 1) * 70;
+  G.trainCost = (lv) => Math.round((60 + (lv - 1) * 70) * (G.Save && G.Save.ch === 2 ? 0.85 : 1)); // nel Capitolo II insegna Ivan
+  G.maxLv = () => (G.Save && G.Save.ch === 2 ? 9 : 6);
 
   // statistiche finali della nave del giocatore
   G.playerShip = function (ship) {

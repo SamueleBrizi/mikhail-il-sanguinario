@@ -12,7 +12,9 @@
     pepe: L({ skin: '#e8b890', hair: '#d0d0d0', hairStyle: 'bald', beard: '#ececec', hat: 'chef', hatColor: '#f6f6f6', coat: '#3b5a8c', stripes: '#e6e6ee', apron: '#efe9dc', pants: '#4a3a2a', boots: '#2a1c14', belt: '#5a4030', buckle: '#c8c8c8', weapon: 'cleaver', eye: '#2a2a2a' }),
 
     ivan: L({ skin: '#d89a6a', hair: '#9a9a9a', hairStyle: 'long', beard: '#8a8a8a', hat: 'tricorn', hatColor: '#14121a', hatBand: '#d4a640', coat: '#1e1a22', trim: '#d4a640', coatLong: true, shirt: '#d8ccb0', pants: '#2a2430', boots: '#3a2618', belt: '#3a2618', buckle: '#f2c14e', weapon: 'saber', scar: true }),
-    ivanOld: L({ skin: '#c8906a', hair: '#c8c8c8', hairStyle: 'long', beard: '#d0d0d0', coat: '#3a3036', coatLong: true, shirt: '#8a7a6a', pants: '#2a2430', boots: '#2a1c14', belt: '#2a1c14', buckle: '#888888', scar: true }),
+    ivanOld: L({ skin: '#c8906a', hair: '#c8c8c8', hairStyle: 'long', beard: '#d0d0d0', coat: '#3a3036', coatLong: true, shirt: '#8a7a6a', pants: '#2a2430', boots: '#2a1c14', belt: '#2a1c14', buckle: '#888888', scar: true, weapon: 'saber' }),
+    ladra: L({ skin: '#d9a066', hair: '#3a1e12', hairStyle: 'long', hat: 'hood', hatColor: '#2bb3a8', coat: '#1f6f78', coatLong: true, shirt: '#f3e3c3', sash: '#e8862a', pants: '#3d2c22', boots: '#5a3a22', weapon: null }),
+    duarte: L({ skin: '#e8c0a0', hair: '#1a1414', hairStyle: 'short', hat: 'tricorn', hatColor: '#0e1a3a', hatBand: '#c0c4cc', coat: '#2a3a68', trim: '#c0c4cc', coatLong: true, shirt: '#f4f4f4', pants: '#d8d4c8', boots: '#141414', belt: '#141414', buckle: '#c0c4cc', weapon: 'rapier', mustache: '#1a1414', brow: true, scale: 1.35 }),
     mikaKid: L({ skin: '#e0a676', hair: '#1b1416', hairStyle: 'messy', coat: '#8e1f27', shirt: '#e9dcc0', pants: '#5a4030', boots: '#3a2618', scale: 0.72 }),
     kolyaKid: L({ skin: '#f0c191', hair: '#e8c35a', hairStyle: 'messy', coat: '#3f6b3a', shirt: '#efe6d2', pants: '#6b4a30', boots: '#3a2618', scale: 0.52 }),
     sailor: L({ skin: '#d8a070', hair: '#bbbbbb', beard: '#c8c8c8', hat: 'bandana', hatColor: '#6a5a8a', coat: '#5a4a3a', shirt: '#c8bca0', pants: '#4a4038' }),
@@ -77,6 +79,8 @@
       desc: 'Il suo brodo rimette in piedi chiunque. Anche i K.O.' }
   };
   G.CREW_ORDER = ['mikhail', 'kolya', 'isabela', 'tobias', 'yara', 'pepe'];
+  // alleato temporaneo dell'ultimo atto
+  G.CREW.ivanOld = Object.assign({}, G.CREW.mikhail, { name: 'Ivan', title: 'il Vento Nero', role: 'Padre', hp: 110, spd: 112, color: '#d4a640' });
 
   // chi parla nei dialoghi
   G.SPEAKERS = {
@@ -90,6 +94,6 @@
     corallina: { name: 'Corallina', look: 'corallina' }, cremisi: { name: 'Cremisi', look: 'cremisi' },
     re: { name: 'Re dei Mangiateste', look: 're' }, barone: { name: 'Barone Ghiaccio', look: 'barone' },
     sailor: { name: 'Vecchio marinaio', look: 'sailor' }, guardia: { name: 'Guardia', look: 'guardia' },
-    schiavo: { name: 'Prigioniero', look: 'schiavo' }
+    schiavo: { name: 'Prigioniero', look: 'schiavo' }, duarte: { name: 'Capitano Duarte', look: 'duarte' }, ladra: { name: 'La ladra', look: 'ladra' }
   };
 })(window.G);

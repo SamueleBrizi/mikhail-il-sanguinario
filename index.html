@@ -2,8 +2,14 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#07101d">
 <title>Mikhail il Sanguinario</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Pixelify+Sans:wght@400;600;700&display=swap" rel="stylesheet">
@@ -12,6 +18,29 @@
 <body>
 <div id="app">
   <canvas id="cv" width="960" height="540"></canvas>
+
+  <!-- HUD in gioco -->
+  <div id="hud" class="hidden">
+    <div id="hudTL">
+      <div id="crewBar"></div>
+      <button id="crewTog" type="button" aria-label="Riduci ciurma">–</button>
+    </div>
+    <div id="hudTC"><span id="objText"></span></div>
+    <div id="hudTR">
+      <div class="purse"><span><i class="coin"></i><b id="hudCoins">0</b></span><span id="hudKeys"></span></div>
+      <canvas id="minimap" width="96" height="64"></canvas>
+      <button id="pauseBtn" type="button" data-a="pause" aria-label="Pausa"><i></i><i></i></button>
+    </div>
+    <div id="bossBar" class="hidden"><span id="bossName"></span><div class="bar"><div id="bossFill"></div></div></div>
+    <div id="seaPanel" class="hidden">
+      <b id="shipName"></b>
+      <div class="bar hp"><div id="shipHp"></div></div>
+      <div class="reload"><span>SX</span><div class="bar"><div id="rlL"></div></div><span>DX</span><div class="bar"><div id="rlR"></div></div></div>
+      <div class="bar fu"><div id="seaFu"></div></div>
+      <div id="seaAmmo" class="ammo"></div>
+    </div>
+  </div>
+
   <div id="screens"></div>
   <div id="dlg" class="hidden">
     <div class="dlg-box">
@@ -28,37 +57,47 @@
 </div>
 
 <div id="touch" data-mode="land">
-  <div class="rotate-hint">Gira il telefono in orizzontale per vedere meglio</div>
   <div class="stickzone"></div>
   <div class="stickbase"><div class="stickknob"></div></div>
-  <button type="button" class="tbtn t-attack" data-a="attack"><span data-land="COLPO" data-sea="FUOCO">COLPO</span></button>
-  <button type="button" class="tbtn t-jump land-only" data-a="jump"><span>SALTO</span></button>
-  <button type="button" class="tbtn t-special" data-a="special"><span data-land="FURIA" data-sea="BORDATA">FURIA</span></button>
-  <button type="button" class="tbtn t-dash" data-a="dash"><span data-land="SCATTO" data-sea="VENTO">SCATTO</span></button>
-  <button type="button" class="tbtn t-swap land-only" data-a="swap"><span>CAMBIO</span></button>
-  <button type="button" class="tbtn t-pause" data-a="pause"><span>II</span></button>
+  <div class="tpad">
+    <button type="button" class="tbtn t-attack" data-a="attack"><span data-land="COLPO" data-sea="FUOCO">COLPO</span></button>
+    <button type="button" class="tbtn t-dash" data-a="dash"><span data-land="SCATTO" data-sea="VENTO">SCATTO</span></button>
+    <button type="button" class="tbtn t-special" data-a="special"><span data-land="FURIA" data-sea="BORDATA">FURIA</span></button>
+    <button type="button" class="tbtn t-swap land-only" data-a="swap"><span data-land="CAMBIO" data-sea="COLPI">CAMBIO</span></button>
+  </div>
 </div>
 
-<!-- Ordine di caricamento: base → dati → grafica → gameplay → interfaccia → avvio -->
+<!-- Ordine: base → dati → grafica → gameplay → interfaccia → avvio -->
 <script src="js/core.js"></script>
+<script src="js/version.js"></script>
+<script src="js/pwa.js"></script>
 <script src="js/save.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/input.js"></script>
 <script src="js/crew.js"></script>
 <script src="js/enemies.js"></script>
 <script src="js/ships.js"></script>
+<script src="js/navy.js"></script>
+<script src="js/shipyard.js"></script>
 <script src="js/levels.js"></script>
+<script src="js/levels2.js"></script>
 <script src="js/story.js"></script>
-<script src="js/art-chars.js"></script>
+<script src="js/story2.js"></script>
+<script src="js/chapters.js"></script>
+<script src="js/art-portrait.js"></script>
+<script src="js/art-top.js"></script>
 <script src="js/art-world.js"></script>
 <script src="js/art-ships.js"></script>
+<script src="js/gen.js"></script>
 <script src="js/fx.js"></script>
 <script src="js/ai.js"></script>
-<script src="js/land.js"></script>
+<script src="js/field.js"></script>
+<script src="js/goals.js"></script>
 <script src="js/sea.js"></script>
 <script src="js/cine.js"></script>
 <script src="js/hud.js"></script>
 <script src="js/ui.js"></script>
+<script src="js/covo.js"></script>
 <script src="js/game.js"></script>
 </body>
 </html>

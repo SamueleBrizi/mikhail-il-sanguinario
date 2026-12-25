@@ -3,24 +3,27 @@
 (function (G) {
   function Sea(game, level, stage) {
     const d = this.d = Object.assign({}, level, stage || {}); delete d.stages;
-    this.game = game; this.L = level; this.st = G.SEATHEMES[d.sea || 'day']; this.fx = new G.FX(); this.t = 0;
+    this.game = game; this.L = level; this.st = G.SEATHEMES[d.sea || 'day']; this.fx = new G.FX(); this.fx.top = true; this.t = 0;
     this.WW = d.ww || 1800; this.WH = d.wh || 1150;
-    this.rng = G.rng(level.id * 131 + (stage ? 7 : 0));
+    this.rng = G.rng((level.seed || level.id) * 131 + (stage ? 7 : 0));
     this.islands = []; this.balls = []; this.ships = []; this.loot = []; this.whirls = []; this.strikes = []; this.wakes = [];
     this.coins = 0; this.result = null; this.resT = 0; this.lock = 1.0; this.wave = 0; this.waveDelay = 0; this.spawnT = 3;
     this.timer = d.time || 0; this.lightT = 3; this.hurtV = 0;
-    const ps = G.playerShip(G.Save.data.ship);
-    this.P = { x: 170, y: this.WH / 2, a: 0, v: 30, vx: 0, vy: 0, hp: ps.hp, max: ps.hp, D: ps, S: ps, team: 'p', rl: [0, 0], boost: 0, boostCD: 0, flash: 0, sink: 0, ramCD: 0 };
+    const ps = G.Save.ch === 2 && G.Yard ? G.Yard.stats(G.Save.data.ship2) : G.playerShip(G.Save.data.ship);
+    this.P = { x: 170, y: this.WH / 2, a: 0, v: 30, vx: 0, vy: 0, hp: ps.hp, max: ps.hp, D: ps, S: ps, team: 'p', rl: [0, 0], boost: 0, boostCD: 0, flash: 0, sink: 0, ramCD: 0, ammoI: 0 };
+    this.mats = {};
     this.genWorld();
-    this.cam = { x: G.clamp(this.P.x - G.W / 2, 0, this.WW - G.W), y: G.clamp(this.P.y - G.H / 2, 0, this.WH - G.H) };
+    this.cam = { x: G.clamp(this.P.x - G.W / 2, 0, this.WW - G.W), y: G.clamp(this.P.y - G.H / 2, 0, Math.max(0, this.WH - G.H)) };
     if (d.mode === 'sink') this.spawnWave();
     if (d.mode === 'boss') {
-      const b = this.makeShip('requiem', 'requiem', this.WW - 300, this.WH / 2); b.boss = true; this.boss = b;
-      b.hp = b.max = 1100; this.fx.say('IL REQUIEM', '#c0c4cc', 2.2); G.Audio.play('roar');
+      // nave boss: il Requiem nel primo capitolo, altre navi nel secondo (bossShip/bossFaction nel livello)
+      const bt = d.bossShip || 'requiem', bf = d.bossFaction || 'requiem', BS = G.ENEMY_SHIPS[bt];
+      const b = this.makeShip(bt, bf, this.WW - 300, this.WH / 2); b.boss = true; this.boss = b;
+      b.hp = b.max = BS.hp * (d.bossShip ? 1 + ((this.L.dl || this.L.id) - 1) * 0.008 : 1); this.fx.say(BS.name.toUpperCase(), '#c0c4cc', 2.2); G.Audio.play('roar');
     }
     if (d.mode === 'escape') {
-      const b = this.makeShip('requiem', 'requiem', -120, this.WH / 2 + 60); b.inv = true; b.chaser = true; this.boss = b; b.D = Object.assign({}, b.D, { spd: 62 });
-      this.fx.say('FUGGI DAL REQUIEM!', '#c0c4cc', 2.2); G.Audio.play('roar');
+      const ct = d.chaser || 'requiem', b = this.makeShip(ct, d.chaserFaction || 'requiem', -120, this.WH / 2 + 60); b.inv = true; b.chaser = true; this.boss = b; b.D = Object.assign({}, b.D, { spd: 62 });
+      this.fx.say(d.chaser ? 'FUGGI! ' + G.ENEMY_SHIPS[ct].name.toUpperCase() + '!' : 'FUGGI DAL REQUIEM!', '#c0c4cc', 2.2); G.Audio.play('roar');
     }
     if (d.mode === 'survive') this.fx.say('RESISTI!', '#ffe08a', 1.8);
     this.tut = d.tutorial ? 0 : -1;
@@ -56,7 +59,7 @@
   P.makeShip = function (type, faction, x, y) {
     if (type.indexOf(':') > 0) { const sp = type.split(':'); type = sp[0]; faction = sp[1]; }
     const D = G.ENEMY_SHIPS[type], col = G.SHIP_COLORS[faction] || G.SHIP_COLORS.contrabbandieri;
-    const hm = 1 + (this.L.id - 1) * 0.03;
+    const hm = 1 + ((this.L.dl || this.L.id) - 1) * 0.03;
     const s = { x, y, a: Math.atan2(this.P.y - y, this.P.x - x), v: D.spd * 0.6, vx: 0, vy: 0, hp: D.hp * hm, max: D.hp * hm, D,
       S: { len: D.len, beam: D.beam, hull: col.hull, deck: col.deck, sail: col.sail, sail2: col.sail2, masts: D.masts, guns: D.guns, flag: col.flag, trim: D.boss ? '#c0c4cc' : null },
       team: 'e', rl: [G.rnd(0.8, 2), G.rnd(0.8, 2)], flash: 0, sink: 0, dead: false, faction, ringT: 6, side: Math.random() < 0.5 ? 1 : -1, ramCD: 0 };
@@ -94,7 +97,7 @@
     for (let i = this.wakes.length - 1; i >= 0; i--) { const w = this.wakes[i]; w.t += dt; if (w.t > w.life) this.wakes.splice(i, 1); }
     this.fx.update(dt);
     const P0 = this.P, lx = Math.cos(P0.a) * P0.v * 0.7, ly = Math.sin(P0.a) * P0.v * 0.7;
-    const tx = G.clamp(P0.x + lx - G.W / 2, 0, this.WW - G.W), ty = G.clamp(P0.y + ly - G.H / 2, 0, this.WH - G.H);
+    const tx = G.clamp(P0.x + lx - G.W / 2, 0, this.WW - G.W), ty = G.clamp(P0.y + ly - G.H * (G.camFocus || 0.5), 0, this.WH - G.H);
     this.cam.x += (tx - this.cam.x) * Math.min(1, dt * 3); this.cam.y += (ty - this.cam.y) * Math.min(1, dt * 3);
     if (this.tut >= 0) this.tutorial();
   };
@@ -126,11 +129,16 @@
     this.moveShip(P0, dt);
     for (let k = 0; k < 2; k++) if (P0.rl[k] > 0) P0.rl[k] -= dt;
     if (P0.flash > 0) P0.flash -= dt;
+    if (D.repair && !this.result && P0.hp < P0.max) P0.hp = Math.min(P0.max, P0.hp + D.repair * dt);
     if (!this.result && this.lock <= 0) {
       if (I.down('attack')) {
         let fired = false;
-        for (let k = 0; k < 2; k++) if (P0.rl[k] <= 0) { this.broadside(P0, k ? 1 : -1, D.dmg); P0.rl[k] = D.reload; fired = true; }
-        if (fired) { this.fx.shake(2, 0.15); G.Audio.play('cannon'); }
+        for (let k = 0; k < 2; k++) if (P0.rl[k] <= 0) { this.broadside(P0, k ? 1 : -1, D.dmg, this.shotOpt()); P0.rl[k] = D.reload; fired = true; }
+        if (fired) { this.fx.shake(2, 0.15); G.Audio.play('cannon'); this.sternShot(P0); }
+      }
+      if (I.hit('swap') && D.ammo && D.ammo.length > 1) {
+        P0.ammoI = (P0.ammoI + 1) % D.ammo.length;
+        const A = G.Yard.AMMO[D.ammo[P0.ammoI]]; this.fx.text(P0.x, P0.y - 22, A.name.toUpperCase(), A.col === '#141418' ? '#ffffff' : A.col, 8, 0.9); G.Audio.play('select');
       }
       if (I.hit('special')) {
         if (this.game.furia >= 40) {
@@ -165,19 +173,41 @@
       if (s.boost > 0) this.wakes.push({ x: s.x + G.rnd(-4, 4), y: s.y + G.rnd(-4, 4), t: 0, life: 0.6, w: s.S.beam });
     }
   };
-  P.broadside = function (s, side, dmg) {
+  // munizioni e tipo di cannoni della nave del giocatore (Capitolo II)
+  P.shotOpt = function () {
+    const D = this.P.D; if (!D.ammo) return null;
+    return { sp: D.ballSp, life: D.ballLife, aoe: D.aoe, ammo: D.ammo[this.P.ammoI] || 'palla' };
+  };
+  P.sternShot = function (s) {
+    const D = s.D; if (!D.stern || D.stern === 'none') return;
+    const a = s.a + Math.PI, L = s.S.len / 2, x = s.x - Math.cos(s.a) * L, y = s.y - Math.sin(s.a) * L;
+    if (D.stern === 'cannone') this.ball(s, x, y, a, D.dmg * 1.2, { sp: 250, life: 1.3, ammo: 'palla' });
+    else this.ball(s, x, y, a, D.dmg * 1.3, { sp: 90, life: 0.9, aoe: 34, ammo: 'palla' });
+  };
+  P.broadside = function (s, side, dmg, opt) {
     const n = s.S.guns || 1, L = s.S.len / 2, B = s.S.beam / 2, pa = s.a + side * Math.PI / 2;
     for (let i = 0; i < n; i++) {
       const off = n === 1 ? L * 0.1 : -L * 0.45 + i * (L * 0.9) / (n - 1);
       const x = s.x + Math.cos(s.a) * off + Math.cos(pa) * B, y = s.y + Math.sin(s.a) * off + Math.sin(pa) * B;
-      this.ball(s, x, y, pa + G.rnd(-0.06, 0.06), dmg);
+      if (opt && opt.ammo === 'mitraglia') { for (let j = -1; j <= 1; j++) this.ball(s, x, y, pa + j * 0.16 + G.rnd(-0.04, 0.04), dmg * 0.45, opt); }
+      else this.ball(s, x, y, pa + G.rnd(-0.06, 0.06), dmg * (opt && opt.ammo === 'catena' ? 0.55 : opt && opt.ammo === 'fuoco' ? 0.7 : 1), opt);
       this.fx.burst(x, y, 5, { cols: ['#fff6c0', '#ffb040', '#c8c8d0'], spd: [20, 70], life: [0.1, 0.3], ang: pa, spread: 0.8, grav: 0, drag: 3 });
       this.fx.burst(x, y, 4, { cols: ['#9a9aa2', '#c8c8d0'], spd: [10, 30], life: [0.5, 1], ang: pa, spread: 1.2, grav: 0, size: 3, drag: 2, kind: 'puff' });
     }
   };
-  P.ball = function (s, x, y, a, dmg) {
-    const sp = 235, life = 1.15;
-    this.balls.push({ x, y, vx: Math.cos(a) * sp + s.vx * 0.5, vy: Math.sin(a) * sp + s.vy * 0.5, life, max: life, team: s.team, dmg, src: s });
+  P.ball = function (s, x, y, a, dmg, opt) {
+    const sp = (opt && opt.sp) || 235, life = (opt && opt.life) || 1.15;
+    this.balls.push({ x, y, vx: Math.cos(a) * sp + s.vx * 0.5, vy: Math.sin(a) * sp + s.vy * 0.5, life, max: life, team: s.team, dmg, src: s,
+      ammo: opt ? opt.ammo : null, aoe: opt ? opt.aoe : 0 });
+  };
+  // effetti delle munizioni speciali e delle esplosioni ad area
+  P.ballHit = function (b, s) {
+    if (b.ammo === 'catena') { s.slowT = 3; this.fx.text(s.x, s.y - 26, 'VELE STRAPPATE!', '#c8c8d0', 7, 0.7); }
+    if (b.ammo === 'fuoco') s.burnT = 4;
+  };
+  P.explode = function (b) {
+    this.fx.boom(b.x, b.y, 0.6); if (this.near(b.x, b.y)) G.Audio.play('boom');
+    for (const s of [this.P].concat(this.ships)) if (!s.dead && s.team !== b.team && G.dist(s.x, s.y, b.x, b.y) < b.aoe + s.S.len * 0.3) { this.damage(s, b.dmg, b); this.ballHit(b, s); }
   };
   function inShip(s, x, y) {
     const dx = x - s.x, dy = y - s.y, c = Math.cos(-s.a), sn = Math.sin(-s.a);
@@ -189,12 +219,12 @@
     for (let i = this.balls.length - 1; i >= 0; i--) {
       const b = this.balls[i]; b.life -= dt; b.x += b.vx * dt; b.y += b.vy * dt;
       let gone = false;
-      if (b.life <= 0) { this.fx.splash(b.x, b.y, 8); if (this.near(b.x, b.y)) G.Audio.play('splash'); gone = true; }
+      if (b.life <= 0) { if (b.aoe) this.explode(b); else { this.fx.splash(b.x, b.y, 8); if (this.near(b.x, b.y)) G.Audio.play('splash'); } gone = true; }
       else {
         for (const isl of this.islands) if (G.dist(b.x, b.y, isl.x, isl.y) < isl.r * 0.85) { this.fx.burst(b.x, b.y, 6, { cols: isl.kind === 'ice' ? ['#ffffff', '#c8e8fa'] : ['#c8a070', '#7a6a50'], spd: [20, 70], life: [0.2, 0.5], grav: 0, drag: 2 }); gone = true; break; }
         if (!gone) for (const s of all) {
           if (s.dead || s.team === b.team) continue;
-          if (inShip(s, b.x, b.y)) { this.damage(s, b.dmg, b); gone = true; break; }
+          if (inShip(s, b.x, b.y)) { if (b.aoe) this.explode(b); else { this.damage(s, b.dmg, b); this.ballHit(b, s); } gone = true; break; }
         }
       }
       if (gone) this.balls.splice(i, 1);
@@ -205,12 +235,12 @@
     if (s.dead) return;
     const isP = s === this.P;
     if (s.inv) { this.fx.spark(s.x, s.y, 1, false); if (!this.invMsg) { this.invMsg = 1; this.fx.text(s.x, s.y - 30, 'INAFFONDABILE! SCAPPA!', '#c0c4cc', 9, 1.5); } return; }
-    if (isP) dmg *= 1 + (this.L.id - 1) * 0.012;
+    if (isP) dmg *= (1 + ((this.L.dl || this.L.id) - 1) * 0.012) * (1 - (s.D.armor || 0));
     s.hp -= dmg; s.flash = 0.1;
     this.fx.burst(src ? src.x : s.x, src ? src.y : s.y, 10, { cols: ['#7a5030', '#a8784a', '#5a3a20'], spd: [40, 130], life: [0.3, 0.7], grav: 0, drag: 2.5, size: 2 });
     this.fx.burst(src ? src.x : s.x, src ? src.y : s.y, 5, { cols: ['#fff6c0', '#ffb040', '#e8401a'], spd: [20, 60], life: [0.15, 0.35], grav: 0, size: 2, kind: 'puff' });
     if (isP) { this.fx.shake(3, 0.2); this.hurtV = 0.3; G.Audio.play('hurt'); this.fx.text(s.x, s.y - 16, '-' + Math.round(dmg), '#ff5a4a', 8, 0.7); }
-    else { G.Audio.play('hit'); this.fx.text(s.x, s.y - 14, Math.round(dmg), '#ffffff', 8, 0.6); this.game.furia = Math.min(100, this.game.furia + 5); }
+    else { G.Audio.play('hit'); this.fx.text(s.x, s.y - 14, Math.round(dmg), '#ffffff', 8, 0.6); this.game.furia = Math.min(100, this.game.furia + 5 * (this.P.D.furiaMul || 1)); }
     if (s.hp <= 0) this.sinkShip(s);
   };
   P.sinkShip = function (s) {
@@ -220,6 +250,8 @@
     const n = s.boss ? 8 : 2 + Math.floor(Math.random() * 2);
     const per = Math.round(s.D.coins / n);
     for (let i = 0; i < n; i++) this.loot.push({ x: s.x + G.rnd(-20, 20), y: s.y + G.rnd(-20, 20), vx: G.rnd(-30, 30), vy: G.rnd(-30, 30), val: per, t: 0, heal: i === 0 });
+    // Capitolo II: dai relitti si recuperano materiali per il cantiere
+    if (G.Save.ch === 2) { const ks = Object.keys(G.Yard.MATS), nm = s.boss ? 5 : 1 + (Math.random() < 0.6 ? 1 : 0); for (let i = 0; i < nm; i++) this.loot.push({ x: s.x + G.rnd(-24, 24), y: s.y + G.rnd(-24, 24), vx: G.rnd(-30, 30), vy: G.rnd(-30, 30), val: 0, mat: ks[Math.floor(Math.random() * ks.length)], t: 0 }); }
     this.fx.text(s.x, s.y - 20, 'AFFONDATA!', '#ffe08a', 10, 1);
   };
 
@@ -247,7 +279,9 @@
     if (!s.chaser && (s.x < 80 || s.x > this.WW - 80 || s.y < 80 || s.y > this.WH - 80)) desired = Math.atan2(this.WH / 2 - s.y, this.WW / 2 - s.x);
     const da = G.angDiff(s.a, desired);
     s.a += G.clamp(da, -D.turn * dt, D.turn * dt);
-    s.v = G.approach(s.v, D.spd * (d > 230 || s.chaser ? 1 : 0.75), 40 * dt);
+    if (s.slowT > 0) s.slowT -= dt;
+    if (s.burnT > 0) { s.burnT -= dt; s.hp -= 4 * dt; if (Math.random() < 0.4) this.fx.burst(s.x + G.rnd(-8, 8), s.y + G.rnd(-6, 6), 1, { cols: ['#ff6a1a', '#ffd040', '#5a5a5a'], spd: [5, 20], life: [0.3, 0.6], grav: 0, kind: 'puff', size: 2 }); if (s.hp <= 0) { this.sinkShip(s); return; } }
+    s.v = G.approach(s.v, D.spd * (d > 230 || s.chaser ? 1 : 0.75) * (s.slowT > 0 ? 0.45 : 1), 40 * dt);
     this.moveShip(s, dt);
     // fuoco
     for (let k = 0; k < 2; k++) if (s.rl[k] > 0) s.rl[k] -= dt;
@@ -273,7 +307,7 @@
     }
   };
   P.escort = function (s) {
-    for (let i = 0; i < 2; i++) { const pos = this.spawnPos(); this.makeShip(i ? 'brig' : 'sloop', 'requiem', pos[0], pos[1]); }
+    for (let i = 0; i < 2; i++) { const pos = this.spawnPos(); this.makeShip(i ? 'brig' : 'sloop', this.d.bossFaction || 'requiem', pos[0], pos[1]); }
     this.fx.say('ARRIVA LA SCORTA!', '#c0c4cc', 1.5);
   };
   P.collideShips = function (dt) {
@@ -285,7 +319,8 @@
         a.x -= nx * push; a.y -= ny * push; b.x += nx * push; b.y += ny * push;
         if ((a === this.P || b === this.P) && this.P.ramCD <= 0 && this.P.v > 55) {
           const o = a === this.P ? b : a; this.P.ramCD = 0.8;
-          this.damage(o, 18 + this.P.v * 0.15, null); this.damage(this.P, 5, null);
+          const ram = this.P.D.ram || 0;
+          this.damage(o, 18 + this.P.v * 0.15 + ram * (this.P.v / this.P.D.spd), null); if (!ram) this.damage(this.P, 5, null);
           this.fx.text(o.x, o.y - 24, 'SPERONATA!', '#ffb040', 9, 0.8); this.fx.shake(5, 0.3);
         }
       }
@@ -298,7 +333,8 @@
       const d = G.dist(l.x, l.y, P0.x, P0.y);
       if (d < 60 && !P0.dead) { l.x += (P0.x - l.x) * dt * 3; l.y += (P0.y - l.y) * dt * 3; }
       if (d < 22 && !P0.dead) {
-        this.coins += l.val; G.Audio.play('coin'); this.fx.text(l.x, l.y - 10, '+' + l.val, '#f2c14e', 8, 0.7);
+        if (l.mat) { this.mats[l.mat] = (this.mats[l.mat] || 0) + 1; G.Audio.play('coin'); this.fx.text(l.x, l.y - 10, '+1 ' + G.Yard.MATS[l.mat].name.toUpperCase(), '#e8d8b0', 7, 0.9); }
+        else { this.coins += l.val; G.Audio.play('coin'); this.fx.text(l.x, l.y - 10, '+' + l.val, '#f2c14e', 8, 0.7); }
         if (l.heal) { P0.hp = Math.min(P0.max, P0.hp + P0.max * 0.12); this.fx.text(l.x, l.y - 20, 'RIPARAZIONI', '#7aff8a', 7, 0.8); }
         this.loot.splice(i, 1);
       } else if (l.t > 30) this.loot.splice(i, 1);
@@ -352,7 +388,7 @@
       if (d.spawn) { this.spawnT -= dt; if (this.spawnT <= 0) { this.spawnT = G.rnd(7, 10); if (this.alive().length < (d.max || 2)) { const pos = this.spawnPos(); this.makeShip(G.pick(d.spawn), d.faction, pos[0], pos[1]); } } }
       if (G.dist(P0.x, P0.y, this.target.x, this.target.y) < 50) this.win('USCITA TROVATA!');
     } else if (d.mode === 'boss') {
-      if (this.boss.dead) this.win('IL REQUIEM AFFONDA!');
+      if (this.boss.dead) this.win(d.bossShip ? G.ENEMY_SHIPS[d.bossShip].name.toUpperCase() + ' AFFONDA!' : 'IL REQUIEM AFFONDA!');
     }
   };
   P.win = function (msg) { this.result = 'win'; this.resT = 2.6; G.Audio.play('win'); this.fx.say(msg || 'VITTORIA NAVALE!', '#ffe08a', 2.4); };
@@ -374,12 +410,12 @@
     }
     for (const w of this.wakes) {
       const k = w.t / w.life, x = Math.round(w.x - cx), y = Math.round(w.y - cy);
-      if (x < -10 || x > 490 || y < -10 || y > 280) continue;
+      if (x < -10 || x > G.W + 10 || y < -10 || y > G.H + 10) continue;
       g.fillStyle = 'rgba(255,255,255,' + (0.45 * (1 - k)).toFixed(2) + ')'; const s = Math.round(2 + k * w.w * 0.5); g.fillRect(x - (s >> 1), y, s, 1);
     }
     for (const isl of this.islands) {
       const x = isl.x - cx - isl.img.size / 2, y = isl.y - cy - isl.img.size / 2;
-      if (x > 480 || y > 270 || x + isl.img.size < 0 || y + isl.img.size < 0) continue;
+      if (x > G.W || y > G.H || x + isl.img.size < 0 || y + isl.img.size < 0) continue;
       g.drawImage(isl.img.c, Math.round(x), Math.round(y));
     }
     if (this.target) {
@@ -389,6 +425,7 @@
     }
     for (const l of this.loot) {
       const x = Math.round(l.x - cx), y = Math.round(l.y - cy + Math.sin(this.t * 3 + l.x) * 1.5);
+      if (l.mat) { g.fillStyle = '#140a06'; g.fillRect(x - 4, y - 4, 9, 8); g.fillStyle = G.Yard.MATS[l.mat].ico; g.fillRect(x - 3, y - 3, 7, 6); g.fillStyle = 'rgba(255,255,255,0.5)'; g.fillRect(x - 3, y - 3, 7, 1); continue; }
       g.fillStyle = '#140a06'; g.fillRect(x - 4, y - 3, 8, 7); g.fillStyle = '#8a5a30'; g.fillRect(x - 3, y - 2, 6, 5); g.fillStyle = '#f2c14e'; g.fillRect(x - 3, y, 6, 1);
     }
     for (const s of this.ships) if (s.dead) G.drawShip(g, s.x - cx, s.y - cy, s.a + s.sink * 0.4, s.S, { alpha: Math.max(0, 1 - s.sink), sink: Math.min(1, s.sink), t: this.t });
@@ -401,7 +438,8 @@
     for (const b of this.balls) {
       const k = 1 - b.life / b.max, h = Math.sin(k * Math.PI) * 9, x = Math.round(b.x - cx), y = Math.round(b.y - cy);
       g.fillStyle = 'rgba(0,10,20,0.35)'; g.fillRect(x - 1, y, 3, 2);
-      g.fillStyle = '#141418'; g.fillRect(x - 1, Math.round(y - h) - 1, 3, 3); g.fillStyle = '#6a6a72'; g.fillRect(x - 1, Math.round(y - h) - 1, 1, 1);
+      const bc = b.ammo && G.Yard ? G.Yard.AMMO[b.ammo].col : '#141418', hh = b.aoe ? h * 2.4 : h;
+      g.fillStyle = bc; g.fillRect(x - 1, Math.round(y - hh) - 1, 3, 3); g.fillStyle = '#6a6a72'; g.fillRect(x - 1, Math.round(y - hh) - 1, 1, 1);
     }
     for (const s of this.strikes) {
       const x = Math.round(s.x - cx), y = Math.round(s.y - cy), k = s.t / s.life;
@@ -411,24 +449,32 @@
     }
     this.fx.drawParticles(g, cx, cy);
     if (this.st.tint) { g.fillStyle = this.st.tint; g.fillRect(0, 0, G.W, G.H); }
-    if (this.st.rain) G.drawWeather(g, 'rain', cx, this.t);
-    if (this.st.snow) G.drawWeather(g, 'snow', cx, this.t);
+    if (this.st.rain) G.drawWeather(g, 'rain', cx, cy, this.t);
+    if (this.st.snow) G.drawWeather(g, 'snow', cx, cy, this.t);
     if (this.st.fog) {
       const x = P0.x - cx, y = P0.y - cy;
-      const gr = g.createRadialGradient(x, y, 70, x, y, 260); gr.addColorStop(0, 'rgba(190,205,205,0)'); gr.addColorStop(1, 'rgba(190,205,205,0.75)');
+      const gr = g.createRadialGradient(x, y, 70, x, y, Math.max(G.W, G.H) * 0.55); gr.addColorStop(0, 'rgba(190,205,205,0)'); gr.addColorStop(1, 'rgba(190,205,205,0.75)');
       g.fillStyle = gr; g.fillRect(0, 0, G.W, G.H);
     }
     if (this.fx.flash > 0) { g.fillStyle = 'rgba(255,255,255,' + Math.min(0.6, this.fx.flash * 3).toFixed(2) + ')'; g.fillRect(0, 0, G.W, G.H); }
-    if (this.hurtV > 0) { const gr = g.createRadialGradient(240, 135, 120, 240, 135, 300); gr.addColorStop(0, 'rgba(200,0,0,0)'); gr.addColorStop(1, 'rgba(200,0,0,' + (this.hurtV * 1.3).toFixed(2) + ')'); g.fillStyle = gr; g.fillRect(0, 0, G.W, G.H); }
+    if (this.hurtV > 0) { const gr = g.createRadialGradient(G.W / 2, G.H / 2, Math.min(G.W, G.H) * 0.4, G.W / 2, G.H / 2, Math.max(G.W, G.H) * 0.7); gr.addColorStop(0, 'rgba(200,0,0,0)'); gr.addColorStop(1, 'rgba(200,0,0,' + (this.hurtV * 1.3).toFixed(2) + ')'); g.fillStyle = gr; g.fillRect(0, 0, G.W, G.H); }
     // frecce verso nemici fuori schermo e obiettivo
     const arrow = (tx, ty, col) => {
-      const x = tx - cx, y = ty - cy; if (x > 10 && x < 470 && y > 10 && y < 260) return;
-      const a = Math.atan2(y - 135, x - 240), ex = G.clamp(240 + Math.cos(a) * 400, 12, 468), ey = G.clamp(135 + Math.sin(a) * 400, 12, 258);
+      const x = tx - cx, y = ty - cy; if (x > 10 && x < G.W - 10 && y > 10 && y < G.H - 10) return;
+      const a = Math.atan2(y - G.H / 2, x - G.W / 2), ex = G.clamp(G.W / 2 + Math.cos(a) * 900, 12, G.W - 12), ey = G.clamp(G.H / 2 + Math.sin(a) * 900, 12, G.H - 12);
       g.save(); g.translate(ex, ey); g.rotate(a); g.fillStyle = col; g.beginPath(); g.moveTo(6, 0); g.lineTo(-4, -4); g.lineTo(-4, 4); g.fill(); g.restore();
     };
     for (const s of this.ships) if (!s.dead) arrow(s.x, s.y, s.inv ? '#c0c4cc' : '#ff5a4a');
     if (this.target) arrow(this.target.x, this.target.y, '#f2c14e');
   };
   P.drawTop = function (ctx) { this.fx.drawTexts(ctx, this.cx || 0, this.cy || 0); };
+  P.objective = function () {
+    const d = this.d;
+    if (d.mode === 'sink') return 'Affonda le navi: ondata ' + Math.min(this.wave + 1, d.waves.length) + '/' + d.waves.length + ' · restano ' + this.alive().length;
+    if (d.mode === 'survive') return 'Resisti: ' + Math.ceil(this.timer) + 's';
+    if (d.mode === 'escape') return 'Sfuggi ' + (d.chaser ? 'alla ' + G.ENEMY_SHIPS[d.chaser].name : 'al Requiem') + ': ' + Math.ceil(this.timer) + 's';
+    if (d.mode === 'reach') return 'Raggiungi la boa dorata';
+    return d.bossShip ? 'Affonda ' + G.ENEMY_SHIPS[d.bossShip].name + '!' : 'Affonda il Requiem!';
+  };
   G.Sea = Sea;
 })(window.G);

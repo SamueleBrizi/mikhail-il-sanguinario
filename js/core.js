@@ -64,6 +64,10 @@ window.G = window.G || {};
   // canvas pixel-art su cui si disegna tutto il mondo (480x270), poi ingrandito
   const bc = G.canvas(G.W, G.H); G.buf = bc[0]; G.g = bc[1];
   G.S = 2;
+  G.setRes = function (w, h) {
+    if (G.buf.width === w && G.buf.height === h) return;
+    G.W = w; G.H = h; G.buf.width = w; G.buf.height = h; G.g.imageSmoothingEnabled = false;
+  };
 
   // testo nitido sul canvas principale (coordinate del mondo, già scalate)
   G.txt = function (ctx, str, x, y, size, col, align, font, outline) {

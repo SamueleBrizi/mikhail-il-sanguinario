@@ -5,13 +5,13 @@
   const STEP = 1 / 60;
 
   Game.init = function () {
-    G.Save.load();
+    G.setChapter(G.Save.lastCh() === 2 && G.Save.ch2Open() ? 2 : 1);
     G.Audio.music = G.Save.data.music; G.Audio.sfx = G.Save.data.sfx;
     G.Input.init();
     cv = document.getElementById('cv'); ctx = cv.getContext('2d');
     resize(); addEventListener('resize', resize); addEventListener('orientationchange', () => setTimeout(resize, 200));
     Game.harbor = new G.Harbor(); Game.scene = Game.harbor;
-    G.UI.init(Game);
+    G.UI.init(Game); G.HUD.init();
     G.Input.onKey = (e) => {
       if (Game.state === 'dialog' && (e.code === 'Enter' || e.code === 'Space' || e.code === 'KeyJ' || e.code === 'KeyX') && !e.repeat) G.UI.dlgAdvance();
       if (Game.state === 'paused' && (e.code === 'Escape' || e.code === 'KeyP')) Game.resume();
@@ -23,16 +23,18 @@
   };
 
   function resize() {
-    const vw = window.innerWidth, vh = window.innerHeight, portrait = vh > vw * 1.05;
+    const vw = window.innerWidth, vh = window.innerHeight, portrait = vh > vw * 1.05, touch = G.Input.touch;
     document.body.classList.toggle('portrait', portrait);
-    const availH = portrait ? Math.min(vh * 0.62, vh) : vh;
-    const sc = Math.min(vw / G.W, availH / G.H);
-    const cw = Math.floor(G.W * sc), ch = Math.floor(G.H * sc);
-    cv.style.width = cw + 'px'; cv.style.height = ch + 'px';
+    let W, H;
+    if (portrait) { W = 232; H = Math.round(W * vh / vw); if (H > 540) { H = 540; W = Math.round(H * vw / vh); } }
+    else { H = touch ? 204 : 232; W = Math.round(H * vw / vh); if (W > 470) { W = 470; H = Math.round(W * vh / vw); } if (W < 300) { W = 300; H = Math.round(W * vh / vw); } }
+    G.setRes(W, H);
+    G.camFocus = portrait && touch ? 0.36 : 0.5;
+    document.documentElement.style.setProperty('--padh', Math.round(Math.min(240, vh * 0.3)) + 'px');
     const dpr = Math.min(window.devicePixelRatio || 1, 3);
-    G.S = Math.max(1, Math.round(sc * dpr));
-    cv.width = G.W * G.S; cv.height = G.H * G.S;
-    ctx.imageSmoothingEnabled = false;
+    G.S = Math.max(1, Math.round(vw * dpr / W));
+    cv.width = W * G.S; cv.height = H * G.S; ctx.imageSmoothingEnabled = false;
+    if (Game.scene && Game.scene.snapCam) Game.scene.snapCam();
   }
 
   function loop(ts) {
@@ -64,8 +66,7 @@
     ctx.drawImage(G.buf, 0, 0, cv.width, cv.height);
     ctx.setTransform(G.S, 0, 0, G.S, 0, 0); ctx.imageSmoothingEnabled = false;
     if (s.drawTop) s.drawTop(ctx);
-    if ((Game.state === 'play' || Game.state === 'paused') && (s instanceof G.Land)) G.HUD.land(ctx, s, Game);
-    if ((Game.state === 'play' || Game.state === 'paused') && (s instanceof G.Sea)) G.HUD.sea(ctx, s, Game);
+    if (Game.state === 'play' && (s.isField || s instanceof G.Sea)) G.HUD.update(s, Game);
   }
 
   // ---------------- flusso ----------------
@@ -73,28 +74,43 @@
     if (Game.scene instanceof G.Cine) Game.scene.set(sc); else Game.scene = new G.Cine(sc);
   };
   Game.dialog = function (lines, done) {
+    Game.hideHud();
     if (!lines || !lines.length) { done(); return; }
     Game.state = 'dialog'; G.UI.dialog(lines, done);
   };
+  // dialogo durante il gioco: la scena resta ferma sotto, poi si riprende
+  Game.talk = function (lines, done) {
+    Game.hideHud(); Game.state = 'dialog';
+    G.UI.dialog(lines, () => { Game.play(); if (done) done(); });
+  };
   Game.newGame = function () {
     G.Save.newGame();
-    Game.scene = new G.Cine(G.STORY.prologue[0].scene); G.Audio.setMusic('calm');
-    Game.dialog(G.STORY.prologue, () => { G.Save.data.seenPrologue = true; G.Save.save(); Game.startLevel(1); });
+    const P0 = G.STORY.prologue, pro = Array.isArray(P0) ? P0 : P0[G.Save.data.ending] || P0.take;
+    Game.scene = new G.Cine(pro[0].scene); G.Audio.setMusic('calm');
+    Game.dialog(pro, () => { G.Save.data.seenPrologue = true; G.Save.save(); Game.startLevel(1); });
+  };
+  // cambia capitolo e apre la sua carta (o il suo prologo se non è mai stato iniziato)
+  Game.openChapter = function (n) {
+    G.setChapter(n); G.Audio.music = G.Save.data.music; G.Audio.sfx = G.Save.data.sfx;
+    if (G.Save.has(n)) G.UI.map(); else Game.newGame();
   };
 
   Game.makeCrew = function (id) {
     const d = G.Save.data;
+    const buff = d.buff; // piatto della taverna di Pepe (Capitolo II)
     return G.crewFor(id).map((k) => {
-      const lv = d.crewLv[k] || 1, max = Math.round(G.CREW[k].hp * (1 + 0.15 * (lv - 1)));
-      return { key: k, lv, hp: max, max, ko: false };
+      const lv = d.crewLv[k] || 1, max = Math.round(G.CREW[k].hp * (1 + 0.15 * (lv - 1)) * (buff === 'stufato' ? 1.25 : 1));
+      return { key: k, lv, hp: max, max, ko: false, furia: buff === 'rum' ? 100 : 0 };
     });
   };
   Game.firstAlive = function () { const i = Game.crewRun.findIndex((c) => !c.ko); return i < 0 ? 0 : i; };
 
   Game.startLevel = function (id, retry) {
     const L = G.levelById(id);
-    Game.level = L; Game.stageIdx = 0; Game.coinsRun = 0; Game.keyRun = false; Game.furia = 0;
+    if (!L || L.soon) return;
+    Game.level = L; Game.stageIdx = 0; Game.coinsRun = 0; Game.keyRun = false; Game.furia = 0; Game.matsRun = {};
     Game.crewRun = Game.makeCrew(id);
+    if (G.Save.data.buff) { if (G.Save.data.buff === 'rum') Game.furia = 100; G.Save.data.buff = null; G.Save.save(); }
     G.UI.clear();
     const st = G.STORY.levels[id] || {};
     const actIntro = (!retry && L.act > 0 && id === G.ACTS[L.act].from && !G.Save.data.done[id]) ? (G.STORY.acts[L.act] || []) : [];
@@ -104,7 +120,8 @@
   };
   Game.buildStage = function () {
     const L = Game.level, st = L.stages ? L.stages[Game.stageIdx] : null, kind = st ? st.kind : L.kind;
-    Game.scene = kind === 'sea' ? new G.Sea(Game, L, st) : new G.Land(Game, L, st);
+    Game.scene = kind === 'sea' ? new G.Sea(Game, L, st) : new G.Field(Game, L, st);
+    G.HUD.reset();
     Game.stageKind = kind;
     const boss = kind === 'boss' || (kind === 'sea' && st && st.mode === 'boss');
     G.Audio.setMusic(boss ? 'boss' : kind === 'sea' ? 'sea' : 'land');
@@ -112,18 +129,22 @@
   Game.play = function () {
     Game.state = 'play'; G.UI.clear(); G.Input.clear();
     G.Input.setMode(Game.stageKind === 'sea' ? 'sea' : 'land');
+    G.HUD.show(true); document.body.classList.add('playing');
   };
-  Game.pause = function () { if (Game.state !== 'play') return; Game.state = 'paused'; G.UI.pause(); };
+  Game.hideHud = function () { G.HUD.show(false); document.body.classList.remove('playing'); };
+  Game.pause = function () { if (Game.state !== 'play') return; Game.state = 'paused'; Game.hideHud(); G.UI.pause(); };
   Game.resume = function () { Game.play(); };
 
   Game.onSceneEnd = function (res) {
     const L = Game.level, s = Game.scene;
-    if (res === 'lose') { Game.state = 'menu'; G.UI.fail(); return; }
+    if (res === 'lose') { Game.state = 'menu'; Game.hideHud(); G.UI.fail(); return; }
     Game.coinsRun += s.coins || 0;
+    for (const k in s.mats || {}) Game.matsRun[k] = (Game.matsRun[k] || 0) + s.mats[k];
     if (s.gotKey) Game.keyRun = true;
     if (L.stages && Game.stageIdx < L.stages.length - 1) {
       Game.stageIdx++;
       for (const c of Game.crewRun) { if (c.ko) { c.ko = false; c.hp = Math.round(c.max * 0.4); } else c.hp = Math.min(c.max, c.hp + c.max * 0.3); }
+      Game.hideHud();
       const st = G.STORY.levels[L.id] || {};
       Game.buildStage();
       Game.dialog((st.s && st.s[Game.stageIdx - 1]) || [], Game.play);
@@ -139,12 +160,23 @@
     const info = { name: L.name, coins: Game.coinsRun, bonus, key: false, recruit: null, ship: null };
     if (Game.keyRun && first) { d.keys = Math.min(5, d.keys + 1); info.key = true; }
     if (first && L.recruit) info.recruit = L.recruit;
+    // Capitolo II: materiali, progetti del cantiere, parti del covo, chi lascia la ciurma
+    if (d.mats) {
+      const got = Object.assign({}, Game.matsRun);
+      if (first) for (const k in L.mats || {}) got[k] = (got[k] || 0) + L.mats[k];
+      for (const k in got) d.mats[k] = (d.mats[k] || 0) + got[k];
+      info.mats = got;
+      if (first && L.bp && !d.bps.includes(L.bp)) { d.bps.push(L.bp); info.bp = G.Yard.BLUEPRINTS[L.bp]; }
+      if (first && L.unlock) info.unlock = L.unlock;
+      if (first && G.chap().leaves[L.id]) info.leaves = G.chap().leaves[L.id];
+      if (first && G.chap().leavesTxt && G.chap().leavesTxt[L.id]) info.leavesTxt = G.chap().leavesTxt[L.id];
+    }
     if (first && L.reward) {
       const r = L.reward;
       if (r.tier) { d.ship.tier = Math.max(d.ship.tier, r.tier); info.ship = 'Nuova nave: ' + G.PLAYER_SHIPS[d.ship.tier].name + '!'; }
       for (const k of ['sails', 'cannons', 'hull']) if (r[k]) { d.ship[k] = Math.min(G.UPGRADES[k].max, d.ship[k] + r[k]); info.ship = G.UPGRADES[k].name + ' della nave migliorate!'; }
     }
-    d.done[L.id] = true; d.unlocked = Math.max(d.unlocked, Math.min(42, L.id + 1));
+    d.done[L.id] = true; d.unlocked = Math.max(d.unlocked, Math.min(G.lastLevel(), L.id + 1));
     G.Save.save();
     const st = G.STORY.levels[L.id] || {};
     Game.dialog(st.o || [], () => {
@@ -159,7 +191,9 @@
         return;
       }
       Game.state = 'menu'; Game.scene = Game.harbor; G.Audio.setMusic('calm');
-      G.UI.reward(info, () => G.UI.map(G.levelById(Math.min(42, L.id + 1)).act));
+      const nextId = Math.min(G.lastLevel(), L.id + 1);
+      if (L.id >= G.chap().avail && G.chap().avail < G.chap().total) { G.UI.reward(info, G.UI.soon); return; }
+      G.UI.reward(info, () => G.UI.map(G.levelById(nextId).act));
     });
   };
 
